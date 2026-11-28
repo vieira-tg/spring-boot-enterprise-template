@@ -1,0 +1,14 @@
+target/
+.git/
+.gitignore
+.gitattributes
+.idea/
+.vscode/
+.env
+.env.*
+*.log
+README.md
+AI_RULES.md
+ARCHITECTURE.md
+CONTEXT.md
+CURRENT_TASK.md

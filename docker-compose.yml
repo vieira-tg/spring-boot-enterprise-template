@@ -1,0 +1,50 @@
+name: spring-boot-enterprise-template
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-enterprise}
+      POSTGRES_USER: ${POSTGRES_USER:-enterprise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-enterprise}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-enterprise} -d ${POSTGRES_DB:-enterprise}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-enterprise}
+      DB_USER: ${POSTGRES_USER:-enterprise}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-enterprise}
+      # Valor de desenvolvimento. Sobrescreva com JWT_SECRET no .env em qualquer ambiente real.
+      JWT_SECRET: ${JWT_SECRET:-ZGV2LW9ubHktc3ByaW5nLWJvb3QtZW50ZXJwcmlzZS10ZW1wbGF0ZS1zZWNyZXQtMzJieXRlcw==}
+      JWT_ISSUER: ${JWT_ISSUER:-spring-boot-enterprise-template}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      SERVER_PORT: 8080
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
