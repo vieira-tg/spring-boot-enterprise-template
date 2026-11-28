@@ -1,6 +1,9 @@
 spring:
   flyway:
     locations: classpath:db/migration,classpath:db/test
+    placeholders:
+      # Deve coincidir com a senha usada pelo datasource da aplicação nos testes.
+      appPassword: enterprise_app
 
   jpa:
     show-sql: false

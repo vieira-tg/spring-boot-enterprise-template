@@ -27,8 +27,12 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-enterprise}
-      DB_USER: ${POSTGRES_USER:-enterprise}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-enterprise}
+      # Conta da aplicação: sem superuser e sem BYPASSRLS (V6 cria a role e as policies).
+      DB_APP_USER: ${DB_APP_USER:-enterprise_app}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-enterprise_app}
+      # Conta administrativa usada somente pelo Flyway (bypassa RLS para migrar).
+      DB_MIGRATION_USER: ${DB_MIGRATION_USER:-enterprise}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:-enterprise}
       # Valor de desenvolvimento. Sobrescreva com JWT_SECRET no .env em qualquer ambiente real.
       JWT_SECRET: ${JWT_SECRET:-ZGV2LW9ubHktc3ByaW5nLWJvb3QtZW50ZXJwcmlzZS10ZW1wbGF0ZS1zZWNyZXQtMzJieXRlcw==}
       JWT_ISSUER: ${JWT_ISSUER:-spring-boot-enterprise-template}

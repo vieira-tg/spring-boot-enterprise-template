@@ -32,6 +32,18 @@ public final class TenantContext {
         return (tenant == null || tenant.isBlank()) ? TENANT_PADRAO : tenant;
     }
 
+    /**
+     * Tenant a ser aplicado na conexão JDBC.
+     *
+     * <p>Diferentemente de {@link #obterOuPadrao()}, NÃO usa o tenant técnico {@code public}.
+     * Sem tenant autenticado a configuração {@code app.tenant_id} fica vazia, o que faz as
+     * policies do PostgreSQL negarem o acesso às tabelas de negócio (falha fechada).</p>
+     */
+    public static String obterOuVazio() {
+        String tenant = TENANT_ATUAL.get();
+        return (tenant == null || tenant.isBlank()) ? "" : tenant;
+    }
+
     public static void limpar() {
         TENANT_ATUAL.remove();
     }

@@ -1,6 +1,7 @@
 package com.example.enterprise.auditoria;
 
 import com.example.enterprise.suporte.TesteIntegracaoBase;
+import com.example.enterprise.tenant.TenantContext;
 import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -107,12 +108,20 @@ class AuditoriaControllerIT extends TesteIntegracaoBase {
                 .andExpect(jsonPath("$[0].tipoAlteracao").value("MOD"));
 
         // Confirma que o item também foi persistido na tabela de auditoria.
-        Integer itensAuditados = jdbcTemplate.queryForObject(
-                "select count(*) from pedido_itens_aud where pedido_id = ? and tenant_id = ?",
-                Integer.class,
-                pedidoId,
-                "tenant-alfa"
-        );
+        // Esta consulta é direta (fora da requisição HTTP), então o wrapper de conexão
+        // não recebe o tenant do JWT: ele precisa ser definido explicitamente por causa do RLS.
+        TenantContext.definir("tenant-alfa");
+        Integer itensAuditados;
+        try {
+            itensAuditados = jdbcTemplate.queryForObject(
+                    "select count(*) from pedido_itens_aud where pedido_id = ? and tenant_id = ?",
+                    Integer.class,
+                    pedidoId,
+                    "tenant-alfa"
+            );
+        } finally {
+            TenantContext.limpar();
+        }
         assertThat(itensAuditados).isEqualTo(1);
     }
 

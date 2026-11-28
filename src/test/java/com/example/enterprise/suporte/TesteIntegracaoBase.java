@@ -41,9 +41,16 @@ public abstract class TesteIntegracaoBase {
 
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry registry) {
+        // A aplicação conecta com a role sem BYPASSRLS; o Flyway conecta como admin do container.
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
-        registry.add("spring.datasource.username", POSTGRES::getUsername);
-        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.datasource.username", () -> "enterprise_app");
+        registry.add("spring.datasource.password", () -> "enterprise_app");
+
+        // URL própria faz o Boot 4 criar um SimpleDriverDataSource só para o Flyway
+        // (FlywayAutoConfiguration#getMigrationDataSource), sem tocar no Hikari da aplicação.
+        registry.add("spring.flyway.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.flyway.user", POSTGRES::getUsername);
+        registry.add("spring.flyway.password", POSTGRES::getPassword);
     }
 
     @Autowired
