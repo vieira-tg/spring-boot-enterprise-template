@@ -34,8 +34,8 @@ spring:
 
   jackson:
     time-zone: UTC
-    serialization:
-      write-dates-as-timestamps: false
+    # No Jackson 3, datas são serializadas como ISO-8601 por padrão
+    # (WRITE_DATES_AS_TIMESTAMPS não existe mais).
     default-property-inclusion: non_null
 
   lifecycle:

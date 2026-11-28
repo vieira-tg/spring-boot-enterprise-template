@@ -1,7 +1,7 @@
 package com.example.enterprise.cliente;
 
 import com.example.enterprise.suporte.TesteIntegracaoBase;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;

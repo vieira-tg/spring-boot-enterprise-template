@@ -4,7 +4,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.boot.autoconfigure.security.SecurityProperties;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,7 +20,8 @@ import java.io.IOException;
  * garantindo que a autenticação já esteja disponível e que o contexto seja limpo ao final.</p>
  */
 @Component
-@Order(SecurityProperties.DEFAULT_FILTER_ORDER + 10)
+// SecurityProperties.DEFAULT_FILTER_ORDER (-100) + 10; evita acoplamento ao pacote interno do Boot.
+@Order(-90)
 public class TenantFilter extends OncePerRequestFilter {
 
     @Override

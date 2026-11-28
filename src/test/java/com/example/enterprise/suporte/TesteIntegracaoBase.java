@@ -1,17 +1,17 @@
 package com.example.enterprise.suporte;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -28,11 +28,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 public abstract class TesteIntegracaoBase {
 
-    protected static final PostgreSQLContainer<?> POSTGRES;
+    protected static final PostgreSQLContainer POSTGRES;
 
     static {
         // O container é único por JVM; as classes de teste compartilham o mesmo banco.
-        POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine")
+        POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
                 .withDatabaseName("enterprise")
                 .withUsername("enterprise")
                 .withPassword("enterprise");

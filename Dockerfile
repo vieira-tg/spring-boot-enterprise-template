@@ -23,7 +23,8 @@ WORKDIR /app
 
 COPY --from=build --chown=app:app /workspace/extracted/dependencies/ ./
 COPY --from=build --chown=app:app /workspace/extracted/snapshot-dependencies/ ./
-# O formato tools do Boot 3.5 gera um jar com Class-Path apontando para lib/.
+# O formato tools do Boot 4 gera um jar de aplicação com Main-Class direto e
+# Class-Path apontando para lib/ (camada dependencies), sem JarLauncher.
 COPY --from=build --chown=app:app /workspace/extracted/application/*.jar ./app.jar
 
 USER app

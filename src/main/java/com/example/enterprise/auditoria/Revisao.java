@@ -3,8 +3,8 @@ package com.example.enterprise.auditoria;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
-import org.hibernate.envers.DefaultRevisionEntity;
 import org.hibernate.envers.RevisionEntity;
+import org.hibernate.envers.RevisionMapping;
 
 /**
  * Revisão do Envers enriquecida com usuário e tenant.
@@ -15,7 +15,9 @@ import org.hibernate.envers.RevisionEntity;
 @Entity
 @Table(name = "revisoes")
 @RevisionEntity(RevisaoListener.class)
-public class Revisao extends DefaultRevisionEntity {
+// No Hibernate 7, DefaultRevisionEntity é final; RevisionMapping é a classe base
+// mapeada (@MappedSuperclass) com id e timestamp usados pelo Envers.
+public class Revisao extends RevisionMapping {
 
     private static final long serialVersionUID = 1L;
 
