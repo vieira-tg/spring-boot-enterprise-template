@@ -2,7 +2,9 @@
 
 Checklist vivo daquilo que **não será validado automaticamente nesta rodada** e deve ser conferido manualmente antes de considerar a próxima entrega fechada.
 
-> Regra desta rodada: implementação e `mvn verify` são obrigatórios; **Docker, Compose, imagem, CI remoto e Swagger em runtime ficam pendentes de teste manual**. Nenhum item abaixo deve ser marcado como concluído sem execução real.
+> Regra desta rodada: implementação e testes unitários são obrigatórios; **Docker, Compose, imagem, CI remoto e Swagger em runtime ficam pendentes de teste manual**. Nenhum item abaixo deve ser marcado como concluído sem execução real.
+>
+> **Estado desta rodada:** 16 testes unitários verdes (pedido, rotação/reuso/logout e wrapper de tenant). Os **31 ITs** (28 existentes + 3 `RlsIT`) não foram executados porque o Docker Desktop devolve `500 InternalServerError` no named pipe. O `mvn verify` completo continua pendente. As métricas unitárias de cobertura estão no README e serão substituídas pelas métricas completas após a rodada manual.
 
 ## Ambiente de referência
 

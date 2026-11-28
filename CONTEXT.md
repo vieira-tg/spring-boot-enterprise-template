@@ -7,9 +7,10 @@ Documento vivo com o estado do projeto, versões verificadas e decisões operaci
 - Repositório público de portfólio: `spring-boot-enterprise-template`.
 - Domínio fictício: Cliente, Produto e Pedido.
 - Branch principal: `main`.
-- Implementação concluída: multi-tenancy, JWT, autorização, CRUDs, pedidos, auditoria, testes, Docker, Compose, CI e documentação.
-- Build local validado com `./mvnw verify` (10 testes unitários + 24 de integração).
-- `docker compose up --build` validado com login, criação de cliente/produto/pedido, listagem, auditoria e OpenAPI.
+- Implementação concluída: multi-tenancy (Hibernate + RLS), JWT com rotação de refresh, autorização, CRUDs, pedidos, auditoria, testes, Docker, Compose, CI e documentação.
+- Spring Boot 4.2.0 validado com `./mvnw clean verify`: 34 testes (10 unitários + 24 ITs) antes da rotação de refresh.
+- Depois da rotação de refresh: 13 testes unitários verdes; os 28 ITs ficaram pendentes porque o Docker Desktop apresentou `InternalServerError` no named pipe.
+- `docker compose up --build` foi validado na versão Boot 3.5; a revalidação após Boot 4 + RLS está no checklist manual.
 
 ## Versões verificadas em 28/11/2026
 
@@ -17,25 +18,27 @@ Documento vivo com o estado do projeto, versões verificadas e decisões operaci
 |---|---|---|
 | Java | 21 (Temurin) | requisito do projeto |
 | Maven | 3.9.9 | wrapper gerado com a mesma versão |
-| Spring Boot | 3.5.16 | última release 3.x, publicada em 25/06/2026; linha em suporte comercial desde 30/06/2026 |
-| Spring Framework | 6.2.19 | gerenciado pelo Boot 3.5.16 |
-| Spring Security | 6.5.11 | gerenciado pelo Boot 3.5.16 |
-| Hibernate ORM | 6.6.53.Final | gerenciado pelo Boot 3.5.16 |
-| Flyway | 11.7.2 | gerenciado pelo Boot 3.5.16 |
-| Testcontainers | 1.21.4 | gerenciado pelo Boot 3.5.16 |
-| Driver PostgreSQL | 42.7.11 | gerenciado pelo Boot 3.5.16 |
-| springdoc-openapi | 2.10.1 | release compilada sobre Spring Boot 3.5.16 |
-| PostgreSQL (imagem) | 17-alpine | Flyway 11.7.2 não declara suporte oficial ao PG 18; PG 17 reduz risco |
+| Spring Boot | 4.2.0 | release estável de 19/11/2026; suporte OSS até 31/12/2027 |
+| Spring Framework | 7.1.0 | gerenciado pelo Boot 4.2.0 |
+| Spring Security | 7.2.0 | gerenciado pelo Boot 4.2.0 |
+| Hibernate ORM | 7.4.15.Final | gerenciado pelo Boot 4.2.0 |
+| Jackson | 3.1.8 | `tools.jackson` (Jackson 3) |
+| Flyway | 12.11.0 | gerenciado pelo Boot 4.2.0 |
+| Testcontainers | 2.0.5 | gerenciado pelo Boot 4.2.0 |
+| Driver PostgreSQL | 42.7.14 | gerenciado pelo Boot 4.2.0 |
+| JUnit | 6.1.3 | gerenciado pelo Boot 4.2.0 |
+| springdoc-openapi | 3.2.1 | release compilada sobre Spring Boot 4.2.0 |
+| PostgreSQL (imagem) | 17-alpine | versão estável e validada; PG 18 exige nova rodada de testes |
 
-## Por que Spring Boot 3.5.16 mesmo estando EOL?
+## Por que Spring Boot 4.2.0?
 
-O requisito do projeto é Java 21 com a última linha 3.x. A 3.5 é a última linha 3.x e a 3.5.16 é a última release OSS. O README e `ARCHITECTURE.md` registram essa condição e indicam Spring Boot 4.x como próximo passo. Fixar uma versão antiga “estável” (3.4 ou anterior) seria pior em segurança.
+O projeto migrou da última linha 3.x (3.5.16, já em suporte comercial) para a linha 4.2, que é a release estável atual. A migração exigiu Spring Framework 7, Security 7, Hibernate 7, Jackson 3, Testcontainers 2 e starters modulares do Boot 4. As versões exatas estão na tabela acima e foram verificadas no Maven Central.
 
 ## Comandos
 
 ```bash
-./mvnw test           # 10 testes unitários
-./mvnw verify         # unitários + 24 de integração (exige Docker)
+./mvnw test           # 13 testes unitários
+./mvnw verify         # unitários + 28 ITs + RlsIT (exige Docker)
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 docker compose up --build
 docker compose down -v
@@ -48,8 +51,11 @@ No Windows: `mvnw.cmd`.
 | Variável | Padrão local | Uso |
 |---|---|---|
 | `DB_URL` | `jdbc:postgresql://localhost:5432/enterprise` | conexão JDBC |
-| `DB_USER` | `enterprise` | usuário do banco |
-| `DB_PASSWORD` | `enterprise` | senha do banco (dev) |
+| `DB_APP_USER` | `enterprise_app` | role da aplicação, sem BYPASSRLS |
+| `DB_APP_PASSWORD` | `enterprise_app` | senha da role da aplicação (dev) |
+| `DB_MIGRATION_USER` | `enterprise` | conta administrativa usada só pelo Flyway |
+| `DB_MIGRATION_PASSWORD` | `enterprise` | senha da conta de migração (dev) |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `enterprise` / `enterprise` / `enterprise` | container PostgreSQL (admin) |
 | `JWT_SECRET` | obrigatório | chave HMAC em Base64, mínimo 32 bytes |
 | `JWT_ACCESS_TTL` | `15m` | validade do access token |
 | `JWT_REFRESH_TTL` | `7d` | validade do refresh token |
@@ -72,6 +78,7 @@ Senha de todos: `Senha@123`.
 
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/refresh`
+- `POST /api/v1/auth/logout`
 - `GET /api/v1/auth/me`
 - `/api/v1/clientes`
 - `/api/v1/produtos`
@@ -82,7 +89,8 @@ Senha de todos: `Senha@123`.
 
 ## Decisões pendentes / próximas evoluções
 
-- Rotação de refresh token com `jti` e blocklist.
-- Cobertura de código no CI.
-- Migração planejada para Spring Boot 4.x.
-- Possível adoção de RLS no PostgreSQL como defesa em profundidade.
+- Revalidar Docker/Compose e todos os ITs após Boot 4, rotação de refresh e RLS.
+- Publicar a rodada final e acompanhar o CI remoto.
+- Gerar métricas reais de cobertura com JaCoCo e atualizar o README.
+- Rotação automatizada da senha da role `enterprise_app` em produção.
+- Revogação imediata de access tokens, se o requisito de segurança exigir.

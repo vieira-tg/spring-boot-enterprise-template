@@ -2,7 +2,7 @@
 
 ## Visão geral
 
-API REST corporativa de referência, multi-tenant, construída com Java 21 e Spring Boot 3.5.x. O domínio é genérico: **Cliente**, **Produto** e **Pedido**. O objetivo é demonstrar, em um único repositório, decisões comuns de sistemas corporativos: isolamento de dados por tenant, autenticação JWT, autorização por perfil, auditoria de alterações, erros padronizados, paginação e operação via containers.
+API REST corporativa de referência, multi-tenant, construída com Java 21 e Spring Boot 4.2.x. O domínio é genérico: **Cliente**, **Produto** e **Pedido**. O objetivo é demonstrar, em um único repositório, decisões comuns de sistemas corporativos: isolamento de dados por tenant em duas camadas (Hibernate + RLS), autenticação JWT com rotação de refresh, autorização por perfil, auditoria de alterações, erros padronizados, paginação e operação via containers.
 
 ```mermaid
 flowchart LR
@@ -11,8 +11,9 @@ flowchart LR
     T --> C[Controllers REST]
     C --> S[Services]
     S --> R[Repositories Spring Data]
-    R --> H[Hibernate 6 + @TenantId]
-    H --> P[(PostgreSQL)]
+    R --> H[Hibernate 7 + @TenantId]
+    H --> DS[TenantAwareDataSource]
+    DS --> P[(PostgreSQL + RLS)]
     S --> E[Hibernate Envers]
     E --> P
     S --> D[DTO records]
@@ -27,22 +28,26 @@ flowchart LR
 ### Multi-tenancy por coluna discriminadora
 
 - Banco único, schema único.
-- Todas as tabelas de negócio (`cliente`, `produto`, `pedido`, `pedido_item`) possuem `tenant_id`.
-- As entidades usam `@TenantId` do Hibernate 6. O Hibernate inclui automaticamente `tenant_id = :tenant` em `SELECT`, `UPDATE` e `DELETE`, inclusive em `findById` e navegação lazy.
+- Todas as tabelas de negócio (`clientes`, `produtos`, `pedidos`, `pedido_itens`) possuem `tenant_id`.
+- As entidades usam `@TenantId` do Hibernate 7. O Hibernate inclui automaticamente `tenant_id = :tenant` em `SELECT`, `UPDATE` e `DELETE`, inclusive em `findById` e navegação lazy.
 - O tenant é resolvido por `TenantIdentifierResolver`, que lê o `TenantContext`.
 - O `TenantContext` é preenchido por um filtro HTTP a partir do claim `tenant` do JWT de acesso e limpo no `finally`.
 - Nenhum endpoint aceita tenant como entrada. O login localiza o usuário pelo e-mail global e emite o token com o tenant do próprio usuário.
 - Consultas de auditoria (tabelas `_aud`) não são entidades de negócio; por isso o service de auditoria filtra explicitamente as revisões pelo tenant do contexto.
+- **Segunda camada:** o `TenantAwareDataSource` executa `set_config('app.tenant_id', ..., false)` ao entregar cada conexão e limpa o valor ao devolvê-la ao pool. As policies de RLS usam esse valor, inclusive em SQL nativo. A role da aplicação não é owner, superuser nem `BYPASSRLS`; o usuário de migração é separado e ignora RLS de propósito para aplicar schema/seed.
+- Detalhes, policies e modo de testar: [RLS.md](RLS.md).
 
 **Limitação conhecida:** `@TenantId` exige que a sessão Hibernate seja criada depois do preenchimento do contexto. Por isso o filtro roda dentro da cadeia do Spring Security, antes de qualquer acesso a dados, e `spring.jpa.open-in-view` está desabilitado.
 
 ### Autenticação e autorização
 
-- `POST /api/v1/auth/login` valida e-mail e senha (BCrypt) e emite access token e refresh token.
-- Claims: `sub` (id do usuário), `email`, `nome`, `tenant`, `perfis` e `tipo` (`access` ou `refresh`).
+- `POST /api/v1/auth/login` valida e-mail e senha (BCrypt) e cria uma família de refresh tokens.
+- Claims: `sub` (id do usuário), `email`, `nome`, `tenant`, `perfis`, `tipo` (`access` ou `refresh`), `jti` e `familia` no refresh.
 - Assinatura e expiração são validadas pelo `NimbusJwtDecoder` (HS256).
 - O conversor de autenticação rejeita tokens cujo `tipo` não seja `access`, impedindo o uso do refresh token como credencial de API.
-- `POST /api/v1/auth/refresh` troca um refresh token válido por um novo par. A rotação/revogação de refresh tokens é stateless nesta versão e está documentada como evolução futura.
+- `POST /api/v1/auth/refresh` rotaciona o refresh: o token atual é revogado com lock pessimista, o substituto é registrado e um novo par é emitido na mesma família. Um token já revogado caracteriza reuso e revoga toda a família.
+- `POST /api/v1/auth/logout` revoga o refresh informado de forma idempotente (204). Access tokens já emitidos continuam válidos até expirar.
+- Metadados persistidos em `refresh_tokens`: `jti`, família, usuário, tenant, expiração, revogação e substituto. O token em si nunca é armazenado.
 - Autorização por perfil com `@PreAuthorize`:
   - `ADMIN`: leitura e escrita de clientes, produtos, pedidos e auditoria.
   - `USUARIO`: leitura de clientes/produtos, criação e leitura dos próprios pedidos do tenant; não altera cadastros nem confirma/cancela pedidos.
@@ -104,11 +109,11 @@ erDiagram
 2. Spring Security valida assinatura e expiração e monta as autoridades a partir de `perfis`.
 3. `TenantFilter` copia o claim `tenant` para o `TenantContext`.
 4. O controller valida a entrada e chama o service.
-5. O service abre a transação; ao criar a sessão, o `TenantIdentifierResolver` lê o `TenantContext`.
-6. O Hibernate aplica `@TenantId` em todas as operações das entidades de negócio.
+5. O service abre a transação; o `TenantAwareDataSource` configura `app.tenant_id` na conexão e o `TenantIdentifierResolver` entrega o tenant ao Hibernate.
+6. O Hibernate aplica `@TenantId`; o PostgreSQL aplica as policies de RLS como segunda camada.
 7. Se houver alteração, o Envers grava a revisão com usuário e tenant.
 8. O DTO de resposta é montado manualmente e serializado.
-9. O filtro limpa o `TenantContext` no `finally`.
+9. Ao devolver a conexão ao pool, o wrapper limpa `app.tenant_id`; o filtro limpa o `TenantContext` no `finally`.
 
 ## Operação
 
@@ -120,8 +125,8 @@ erDiagram
 
 ## Evoluções conscientemente fora do escopo
 
-- Rotação e revogação de refresh tokens (blocklist/`jti`).
-- Row Level Security no PostgreSQL.
+- Revogação imediata de access tokens (blocklist), mantendo o modelo stateless.
 - Testes de contrato e testes de carga.
 - Observabilidade distribuída (OpenTelemetry) e métricas de negócio.
-- Migração para Spring Boot 4.x: a linha 3.5 foi a última 3.x e está em suporte comercial desde julho de 2026; este template fixa 3.5.16 por requisito de compatibilidade com a stack pedida.
+- Migração do PostgreSQL 17 para o 18 após nova rodada de testes.
+- Rotação automatizada da senha da role `enterprise_app` em produção (recomendado usar secret manager e `ALTER ROLE`).

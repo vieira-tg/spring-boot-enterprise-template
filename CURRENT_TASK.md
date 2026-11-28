@@ -14,9 +14,15 @@
 - [x] Auditoria Envers + endpoint de histórico
 - [x] Testes de isolamento, autenticação/autorização e expiração
 - [x] Dockerfile, docker-compose, GitHub Actions e README final
-- [x] Revisão geral e `mvn verify` final (34 testes verdes)
-- [x] `docker compose up` validado com healthchecks
-- [x] Commits organizados por etapa
+- [x] Migração para Spring Boot 4.2.0
+- [x] Rotação/revogação de refresh token
+- [x] Row Level Security com role de aplicação
+- [x] JaCoCo, Dependabot e métricas iniciais no README
+- [x] 16 testes unitários verdes
+- [ ] Executar os 31 ITs/Testcontainers e o `mvn verify` completo (Docker Desktop indisponível)
+- [ ] Revalidar `docker compose up --build` após Boot 4/RLS
+- [ ] Atualizar métricas completas e publicar a rodada final
+- [ ] Commits organizados por etapa
 
 ## Definição de pronto
 
