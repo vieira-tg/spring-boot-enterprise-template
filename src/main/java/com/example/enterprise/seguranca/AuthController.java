@@ -7,9 +7,11 @@ import com.example.enterprise.seguranca.jwt.TokenResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +41,13 @@ public class AuthController {
     @Operation(summary = "Renova o par de tokens a partir de um refresh token válido")
     public TokenResponse refresh(@Valid @RequestBody RefreshRequest requisicao) {
         return authService.renovar(requisicao.refreshToken());
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Revoga o refresh token informado e encerra a renovação da sessão")
+    public void logout(@Valid @RequestBody RefreshRequest requisicao) {
+        authService.logout(requisicao.refreshToken());
     }
 
     @GetMapping("/me")
