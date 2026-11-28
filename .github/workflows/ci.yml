@@ -29,6 +29,14 @@ jobs:
       - name: Build, testes unitários e integração
         run: ./mvnw -B verify
 
+      - name: Publicar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+          if-no-files-found: warn
+
   docker:
     name: Build da imagem Docker
     runs-on: ubuntu-latest
