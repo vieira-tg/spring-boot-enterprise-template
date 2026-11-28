@@ -19,10 +19,11 @@
 - [x] Row Level Security com role de aplicação
 - [x] JaCoCo, Dependabot e métricas iniciais no README
 - [x] 16 testes unitários verdes
-- [ ] Executar os 31 ITs/Testcontainers e o `mvn verify` completo (Docker Desktop indisponível)
-- [ ] Revalidar `docker compose up --build` após Boot 4/RLS
-- [ ] Atualizar métricas completas e publicar a rodada final
-- [ ] Commits organizados por etapa
+- [x] 31 ITs/Testcontainers e `mvn verify` completo verdes no CI
+- [x] Build da imagem Docker verde no CI
+- [x] Métricas completas de cobertura no README (82,27% linhas / 58,93% branches)
+- [ ] Revalidar `docker compose up --build` e curls localmente (Docker Desktop indisponível)
+- [x] Commits organizados por etapa
 
 ## Definição de pronto
 

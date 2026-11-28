@@ -4,7 +4,7 @@ Checklist vivo daquilo que **não será validado automaticamente nesta rodada** 
 
 > Regra desta rodada: implementação e testes unitários são obrigatórios; **Docker, Compose, imagem, CI remoto e Swagger em runtime ficam pendentes de teste manual**. Nenhum item abaixo deve ser marcado como concluído sem execução real.
 >
-> **Estado desta rodada:** 16 testes unitários verdes (pedido, rotação/reuso/logout e wrapper de tenant). Os **31 ITs** (28 existentes + 3 `RlsIT`) não foram executados porque o Docker Desktop devolve `500 InternalServerError` no named pipe. O `mvn verify` completo continua pendente. As métricas unitárias de cobertura estão no README e serão substituídas pelas métricas completas após a rodada manual.
+> **Estado desta rodada:** 16 testes unitários e **31 ITs** verdes no CI, que também construiu a imagem Docker. A V6/RLS foi aplicada contra PostgreSQL 17 real nos Testcontainers. O Docker Desktop **local** segue com `500 InternalServerError`, portanto os itens de execução manual/local abaixo continuam pendentes. O CI não substitui a inspeção visual de Swagger, curls, Compose e políticas no banco.
 
 ## Ambiente de referência
 
@@ -17,12 +17,12 @@ Checklist vivo daquilo que **não será validado automaticamente nesta rodada** 
 
 | ID | Teste | Comando / verificação | Resultado esperado | Status |
 |---|---|---|---|---|
-| B4-01 | Build e testes após a migração | `.\mvnw.cmd -B clean verify` | 34+ testes verdes, sem falhas de schema ou contexto | Pendente |
+| B4-01 | Build e testes após a migração | `.\mvnw.cmd -B clean verify` | 47 testes verdes no CI (16 unit + 31 IT) | **Concluído (CI)** |
 | B4-02 | Subida da aplicação com PostgreSQL local | `docker compose up -d postgres` + `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev` com as variáveis do `.env` | Aplicação sobe, Flyway aplica migrations e login funciona | Pendente |
 | B4-03 | Health e Info | `curl http://localhost:8080/actuator/health` | `{"status":"UP"}` | Pendente |
 | B4-04 | OpenAPI e Swagger | `curl http://localhost:8080/v3/api-docs` e abrir `/swagger-ui.html` | JSON 200 e UI carregando | Pendente |
 | B4-05 | Serialização de datas no Jackson 3 | Criar cliente e conferir `criadoEm` | Data ISO-8601, não timestamp numérico | Pendente |
-| B4-06 | Dockerfile multi-stage | `docker build -t spring-boot-enterprise-template:boot4 .` | Build conclui | Pendente |
+| B4-06 | Dockerfile multi-stage | `docker build -t spring-boot-enterprise-template:boot4 .` | Build conclui | **Concluído (CI)** |
 | B4-07 | Imagem em execução | Subir a imagem com PostgreSQL e aguardar healthcheck | Container `healthy`, usuário não-root | Pendente |
 | B4-08 | Camadas do jar | Inspecionar `/app` no container | `app.jar` + `lib/` conforme layout do Boot 4 | Pendente |
 | B4-09 | Tamanho da imagem | `docker images` | Registrar o tamanho real no README, se for métrica adotada | Pendente |
@@ -63,21 +63,21 @@ Checklist vivo daquilo que **não será validado automaticamente nesta rodada** 
 
 | ID | Teste | Comando / verificação | Resultado esperado | Status |
 |---|---|---|---|---|
-| MT-01 | Relatório JaCoCo | `.\mvnw.cmd verify` e abrir `target/site/jacoco/index.html` | Relatório gerado | Pendente |
-| MT-02 | Números do README | Comparar linha/ramo do README com `jacoco.csv` | Percentuais batem com o commit documentado | Pendente |
-| MT-03 | Artefato no CI | Ver artefato `jacoco-report` no run do Actions | Download disponível | Pendente |
-| MT-04 | Dependabot Maven | Abrir a aba Dependabot no GitHub | Ecossistema Maven reconhecido | Pendente |
-| MT-05 | Dependabot Actions/Docker | Conferir configuração após push | Ecossistemas listados | Pendente |
-| MT-06 | Badge/CI | Abrir README no GitHub | Badge do CI verde e links corretos | Pendente |
+| MT-01 | Relatório JaCoCo | `.\mvnw.cmd verify` e abrir `target/site/jacoco/index.html` | Relatório gerado | **Concluído (CI)** |
+| MT-02 | Números do README | Comparar linha/ramo do README com `jacoco.csv` | 82,27% linhas / 58,93% branches | **Concluído (CI)** |
+| MT-03 | Artefato no CI | Ver artefato `jacoco-report` no run do Actions | Download disponível | **Concluído (CI)** |
+| MT-04 | Dependabot Maven | Abrir a aba Dependabot no GitHub | Ecossistema Maven reconhecido | **Concluído (CI)** |
+| MT-05 | Dependabot Actions/Docker | Conferir configuração após push | Ecossistemas listados | **Concluído (CI)** |
+| MT-06 | Badge/CI | Abrir README no GitHub | Badge do CI verde e links corretos | **Concluído (CI)** |
 
 ## 5. CI remoto e publicação
 
 | ID | Teste | Comando / verificação | Resultado esperado | Status |
 |---|---|---|---|---|
-| CI-01 | Push da branch | `git push origin main` | Commit publicado | Pendente |
-| CI-02 | Job de testes | GitHub Actions | `Build e testes` verde | Pendente |
-| CI-03 | Job da imagem | GitHub Actions | `Build da imagem Docker` verde | Pendente |
-| CI-04 | Badge | README no GitHub | Badge refletindo o último run | Pendente |
+| CI-01 | Push da branch | `git push origin main` | Commit publicado | **Concluído** |
+| CI-02 | Job de testes | GitHub Actions | `Build e testes` verde | **Concluído (CI)** |
+| CI-03 | Job da imagem | GitHub Actions | `Build da imagem Docker` verde | **Concluído (CI)** |
+| CI-04 | Badge | README no GitHub | Badge refletindo o último run | **Concluído (CI)** |
 | CI-05 | Metadados do repositório | Página do GitHub | Descrição e topics corretos | **Concluído** (descrição + 12 topics) |
 
 ## 6. Segurança e comportamento funcional

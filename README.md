@@ -387,24 +387,25 @@ Os testes de integração sobem um **PostgreSQL 17 real** em container, sem H2, 
 
 Requisito: Docker em execução. O Testcontainers reutiliza um único container por JVM para acelerar a suíte.
 
-> **Estado desta rodada:** os 16 unitários passaram; os 31 ITs ficaram pendentes porque o Docker Desktop apresentou `500 InternalServerError` no named pipe. A cobertura completa será atualizada na rodada manual registrada em [PENDENCIAS_TESTES_MANUAIS.md](PENDENCIAS_TESTES_MANUAIS.md).
+> **Validação:** o CI executou os 16 unitários e os **31 ITs** em PostgreSQL real, além do build da imagem Docker. A execução local de Docker/Compose permanece no checklist manual, pois o Docker Desktop desta máquina ficou indisponível.
 
 ## Métricas do projeto
 
-Medições de **28/11/2026** (commit desta rodada; ITs pendentes de execução manual):
+Medições do run de CI `46203970170` (commit `c0e5560`, 28/11/2026), com o relatório JaCoCo completo:
 
 | Métrica | Valor |
 |---|---|
 | Testes unitários verdes | 16 |
-| Testes de integração na suíte | 31 (execução pendente) |
-| Cobertura unitária de linhas | 27,09% (não inclui ITs) |
-| Cobertura unitária de branches | 25,00% |
+| Testes de integração verdes | 31 |
+| Total de testes | 47 |
+| Cobertura de linhas | 82,27% (738/897) |
+| Cobertura de branches | 58,93% (132/224) |
 | Classes Java analisadas | 71 |
 | Endpoints HTTP | 20 |
 | Migrations Flyway | 6 |
 | Jobs de CI | 2 (testes + imagem Docker) |
 
-A cobertura de 27% é **apenas a fatia executada sem Docker** e não representa a cobertura final; o `mvn verify` completo com Testcontainers gera o relatório em `target/site/jacoco/` e atualizará esta tabela. O CI publica esse diretório como artefato `jacoco-report`.
+O relatório completo fica em `target/site/jacoco/` e é publicado como artefato `jacoco-report` no GitHub Actions.
 
 ## Migrations e seed
 
@@ -505,12 +506,13 @@ O badge no topo reflete o status do workflow. O Dependabot está configurado par
 ## Definição de pronto
 
 - [x] API, migrations, multi-tenancy, JWT, rotação de refresh, RLS, auditoria e testes automatizados implementados.
+- [x] `./mvnw verify` com 16 unitários + 31 ITs verdes no CI.
+- [x] CI com build/testes, JaCoCo e build da imagem Docker verdes.
 - [x] README com diagrama, curl, Swagger, decisões, métricas e estrutura.
 - [x] Nenhum segredo real versionado.
 - [x] Domínio e dados 100% fictícios.
-- [ ] Revalidar `docker compose up --build` após Boot 4/RLS (ver checklist manual).
-- [ ] Reexecutar `./mvnw verify` com Testcontainers em ambiente Docker saudável.
-- [ ] Reexecutar o CI remoto após o push final.
+- [ ] Revalidar `docker compose up --build` após Boot 4/RLS em ambiente local (checklist manual).
+- [ ] Executar os curls de ponta a ponta e a inspeção manual de RLS/refresh.
 
 > O checklist completo de validações manuais está em [PENDENCIAS_TESTES_MANUAIS.md](PENDENCIAS_TESTES_MANUAIS.md).
 

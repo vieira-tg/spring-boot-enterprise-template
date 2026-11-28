@@ -8,9 +8,9 @@ Documento vivo com o estado do projeto, versões verificadas e decisões operaci
 - Domínio fictício: Cliente, Produto e Pedido.
 - Branch principal: `main`.
 - Implementação concluída: multi-tenancy (Hibernate + RLS), JWT com rotação de refresh, autorização, CRUDs, pedidos, auditoria, testes, Docker, Compose, CI e documentação.
-- Spring Boot 4.2.0 validado com `./mvnw clean verify`: 34 testes (10 unitários + 24 ITs) antes da rotação de refresh.
-- Depois da rotação de refresh: 13 testes unitários verdes; os 28 ITs ficaram pendentes porque o Docker Desktop apresentou `InternalServerError` no named pipe.
-- `docker compose up --build` foi validado na versão Boot 3.5; a revalidação após Boot 4 + RLS está no checklist manual.
+- Spring Boot 4.2.0, rotação de refresh e RLS validados no CI: 16 testes unitários + 31 ITs verdes, build Docker verde.
+- Cobertura JaCoCo do run de CI: 82,27% de linhas e 58,93% de branches.
+- O Docker Desktop local está com `500 InternalServerError`; `docker compose up --build`, curls manuais e inspeção de RLS ficam no checklist manual.
 
 ## Versões verificadas em 28/11/2026
 
