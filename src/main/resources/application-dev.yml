@@ -1,0 +1,4 @@
+spring:
+  flyway:
+    # O seed de demonstração só é carregado no perfil dev.
+    locations: classpath:db/migration,classpath:db/dev
