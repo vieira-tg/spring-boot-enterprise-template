@@ -1,0 +1,21 @@
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/test
+
+  jpa:
+    show-sql: false
+
+app:
+  seguranca:
+    jwt:
+      issuer: spring-boot-enterprise-template-test
+      # Chave exclusiva de testes; nunca é usada em runtime.
+      secret: dGVzdGUtb25seS1zcHJpbmctYm9vdC1lbnRlcnByaXNlLXRlbXBsYXRlLXNlY3JldA==
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
+
+logging:
+  level:
+    com.example.enterprise: WARN
+    org.hibernate.SQL: WARN
+    org.flywaydb: WARN
