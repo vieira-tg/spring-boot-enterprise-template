@@ -89,7 +89,8 @@ class RlsIT extends TesteIntegracaoBase {
                     "INV" + sufixo
             ))
                     .isInstanceOf(DataAccessException.class)
-                    .hasMessageContaining("row-level security");
+                    // A mensagem de topo é "bad SQL grammar"; a causa raiz traz a policy.
+                    .hasStackTraceContaining("row-level security");
         } finally {
             TenantContext.limpar();
         }

@@ -21,12 +21,13 @@ spring:
         jdbc:
           time_zone: UTC
         format_sql: false
-        # Configuração explícita do Envers para casar com as migrations Flyway.
-        envers:
-          audit_table_suffix: _aud
-          revision_field_name: rev
-          revision_type_field_name: revtype
-          store_data_at_delete: true
+      # Hibernate 7 usa o prefixo org.hibernate.envers.* (o antigo hibernate.envers.* é ignorado).
+      org.hibernate.envers:
+        audit_table_suffix: _aud
+        revision_field_name: rev
+        revision_type_field_name: revtype
+        # Necessário para a linha DEL guardar tenant_id; sem isso o RLS bloqueia a exclusão.
+        store_data_at_delete: true
 
   flyway:
     enabled: true
